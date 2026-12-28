@@ -23,6 +23,7 @@ NAT26 = ("antimicrobial antibacterial antifungal anticancer neuropeptide antivir
          "antidiabetic antimicrobial_S_aureus_mic allergen cpp antioxidant hemolytic_hc50 antimicrobial_P_aeruginosa_mic dppiv_inhibitors ttca bbp antiaging quorum_sensing").split()
 ORDER = "A0_s0 A5_s0 A5nat_s0 A4_s0 A3_s0 A1_s0 A2_s0 A5nograft_s0 A5lro_s0 A0_s1 A5_s1 A5nat_s1".split()
 PLANNED_TRAIN_HOURS = 7.5 + 5 + 4                                         # section 11, all twelve runs
+PLANNED_TOTAL_HOURS = PLANNED_TRAIN_HOURS + 11 * 1 + 3 * 1.75 + 2         # + Q10: letters and mixed 1 h per model, full SMILES 1-2.5 h (A2, A5 twice), P row 2 h
 
 
 def rows(tag, mode, ds):
@@ -94,6 +95,11 @@ def main():
     finished = {k for k, v in J.items() if v["done"]()}
     say(f"start: {len(J)} jobs, {len(finished)} already finished, capacity {a.capacity}, training weight {a.train_weight}, at most {a.train_max} at a time")
     halt = os.path.exists("results/STOP")
+    if not a.only:
+        if os.path.exists("results/P1_DONE"):
+            os.remove("results/P1_DONE")
+        if not os.path.exists("logs/p1/started"):
+            open("logs/p1/started", "w").write(str(time.time()))
     while True:
         for k, (q, t) in list(run.items()):
             if q.poll() is None:
@@ -117,6 +123,9 @@ def main():
         if not halt and hours and sum(hours) / a.train_max > 2 * PLANNED_TRAIN_HOURS:
             stop(f"training took {sum(hours) / a.train_max:.1f} GPU hours, planned {PLANNED_TRAIN_HOURS}")
             halt = True
+        if not halt and not a.only and time.time() - float(open("logs/p1/started").read()) > 2 * PLANNED_TOTAL_HOURS * 3600:
+            stop(f"P1 took more than twice the planned {PLANNED_TOTAL_HOURS} hours")
+            halt = True
         load = sum(J[k]["weight"] for k in run)
         if not halt:
             for k in sorted((k for k in J if k not in finished | failed and k not in run), key=lambda k: J[k]["prio"]):
@@ -131,6 +140,9 @@ def main():
             break
         time.sleep(3)
     left = [k for k in J if k not in finished]
+    if a.only:
+        say(f"partial run finished; not finished: {left or 'nothing'}")
+        return
     if os.path.exists("results/pepbench_long.csv"):
         for c in ("python code/pepbench_eval.py table", "python code/summary.py"):
             r = subprocess.run(c + " > logs/p1/report.log 2>&1", shell=True).returncode
