@@ -1,0 +1,14 @@
+readable, right length, no held-out monomer: 63030 {'cremp': 34159, 'chembl': 19754, 'propedia': 9117}
+src                    chembl  cremp  propedia
+status                                        
+PepBenchmark molecule     105      2         1
+held-out monomer         2206   2036         0
+ok                      19649  34157      9116
+modified: train 47333 valid 3000 {'cremp': 34157, 'chembl': 16176}
+plain natural, moved to the natural pool: 12589
+monomers 3020 | from the library 3020 | new inline 0 | single-token 66 | can be grafted 1681
+
+real	0m9.354s
+user	1m13.772s
+sys	0m1.037s
+EXIT 0

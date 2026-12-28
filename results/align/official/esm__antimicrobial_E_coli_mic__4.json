@@ -1,0 +1,1 @@
+{"kind": "esm", "dataset": "antimicrobial_E_coli_mic", "fold": 4, "run_seed": 46, "deterministic": false, "test": {"mse": 0.45198068022727966, "rmse": 0.6722950841909225, "mae": 0.5034510493278503, "r2": 0.3056344985961914, "pcc": 0.6039833238602387, "spearman": 0.5696060120837938}, "n": [2563, 320, 321], "seconds": 80.82144618034363}

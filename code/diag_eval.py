@@ -90,7 +90,8 @@ def main():
         d, cols, values = splits()
         g = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048, includeChirality=True)
         mols = [Chem.MolFromSmiles(s) for s in d.SMILES]
-        save("e3__morgan", forest(np.stack([g.GetFingerprintAsNumPy(m) for m in mols]), d, cols, a.jobs) | dict(rows=len(d), values=values))
+        # counts, not bits: this is the version behind the 0.450 of the plan (bits give 0.413)
+        save("e3__morgan", forest(np.stack([g.GetCountFingerprintAsNumPy(m) for m in mols]).astype(np.float32), d, cols, a.jobs) | dict(rows=len(d), values=values))
         mons = [tk.parse_helm(h)[0] for h in d.HELM]
         names = {m: i for i, m in enumerate(sorted({m for c in mons for x in c for m in x}))}
         X = np.zeros((len(d), len(names)), np.float32)

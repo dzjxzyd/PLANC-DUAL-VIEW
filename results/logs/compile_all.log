@@ -1,0 +1,51 @@
+{
+ "modified_pretrain": {
+  "rows": 429133,
+  "unusable": 2,
+  "reasons": [
+   [
+    "more than 128 slots",
+    2
+   ]
+  ],
+  "sources": {
+   "pubchem": 227726,
+   "peptideatlas_phospho": 49667,
+   "peptideatlas_ubiquitin": 49664,
+   "peptideatlas_acetyl": 41904,
+   "cremp": 33916,
+   "chembl": 16055,
+   "peptideatlas_methyl": 10201
+  }
+ },
+ "modified_valid": {
+  "rows": 3000,
+  "unusable": 0,
+  "reasons": [],
+  "sources": {
+   "pubchem": 1619,
+   "peptideatlas_ubiquitin": 334,
+   "peptideatlas_phospho": 331,
+   "peptideatlas_acetyl": 292,
+   "cremp": 241,
+   "chembl": 121,
+   "peptideatlas_methyl": 62
+  }
+ },
+ "templates": 32517,
+ "monomers": 32510,
+ "not_in_monomer_list": 7,
+ "linked_through_R3": 1105,
+ "graftable": 5149,
+ "chem_failed": 0,
+ "templates_with_unk": 1,
+ "unk_examples": [
+  "{R1}[Hg]{R2}"
+ ],
+ "lut_tokens": 20740132,
+ "spelled_length": {
+  "median": 9.0,
+  "p95": 14.0,
+  "max": 35.0
+ }
+}

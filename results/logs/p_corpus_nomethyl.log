@@ -1,0 +1,20 @@
+readable, right length, no held-out monomer: 539745 {'pubchem': 334512, 'peptideatlas_ubiquitin': 50000, 'peptideatlas_phospho': 49999, 'peptideatlas_acetyl': 42204, 'cremp': 34159, 'chembl': 19754, 'propedia': 9117}
+src                              chembl  cremp  peptideatlas_acetyl  peptideatlas_phospho  peptideatlas_ubiquitin  propedia  pubchem
+status                                                                                                                              
+CycPeptMPDB molecule                  0      0                    0                     0                       0         0      129
+PepBenchmark molecule               105      2                    0                     0                       0         1      502
+duplicate                             0      0                    8                     1                       2         0    12442
+held-out monomer                   2206   2036                    0                     0                       0         0    26034
+length                                0      0                    1                     1                       0         0   243722
+ok                                19649  34157                42196                 49998                   49998      9116   321439
+unreadable: R1 linked                 0      0                    0                     0                       0         0       17
+unreadable: R3 linked                 0      0                    0                     0                       0         0       51
+unreadable: ValueError                0      0                    0                     0                       0         0      229
+unreadable: ambiguous or              0      0                    0                     0                       0         0   214406
+unreadable: chain interrupted         0      0                    0                     0                       0         0      421
+unreadable: more than                 0      0                    0                     0                       0         0        5
+unreadable: unknown monomer           0      0                    0                     0                       0         0    36963
+unreadable: unparseable monomer       0      0                    0                     0                       0         0      502
+modified: train 418870 valid 3000 {'pubchem': 229345, 'peptideatlas_ubiquitin': 49998, 'peptideatlas_phospho': 49998, 'peptideatlas_acetyl': 42196, 'cremp': 34157, 'chembl': 16176}
+plain natural, moved to the natural pool: 104683
+monomers 32510 | from the library 3020 | new inline 29490 | single-token 69 | can be grafted 5149

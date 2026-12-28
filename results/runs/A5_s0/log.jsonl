@@ -1,0 +1,1 @@
+{"step": 200, "res_A": 3.20274, "tok_A": 4.99873, "chem_A": 1.20045, "res_B": 3.2196, "conv_B": 2.66588, "tok_B": 4.27409, "chem_B": 1.27595, "align": 5.87782, "nce": 3.38807, "total": 13.60158, "grad_norm": 7.4779, "lr": 8e-05, "tokens_per_s": 548798, "steps_per_s": 9.68, "gpu_gb": 4.6, "hours": 0.006}

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/planc/code/prep_natural.py", line 97, in <module>
+    main()
+  File "/workspace/planc/code/prep_natural.py", line 84, in main
+    m, n, stats, _ = encode(pa.chunked_array([pa.array(pd.read_csv(a.helm_natural).Sequence.astype(str).tolist(), pa.large_string())]))
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pyarrow/array.pxi", line 406, in pyarrow.lib.array
+  File "pyarrow/array.pxi", line 52, in pyarrow.lib._sequence_to_array
+  File "pyarrow/error.pxi", line 152, in pyarrow.lib.pyarrow_internal_check_status
+  File "pyarrow/error.pxi", line 89, in pyarrow.lib.check_status
+pyarrow.lib.ArrowTypeError: Expected bytes, got a 'float' object

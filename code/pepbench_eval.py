@@ -172,8 +172,17 @@ def encode_esm(path, seqs):
 
 def build_encoder(a, tk):
     if a.pepbert:
-        enc = V.DualViewEncoder(len(tk.vocab), tk.vocab["<pad>"], len(tk.macros), 532)
         pv = json.load(open(f"{a.pepbert}/tokenizer.json"))["model"]["vocab"]
+        # Build the published model first and go on from its random state: the classification head then starts from the same values as in plans
+        # A and B, which use the published model.py. Otherwise the P rows differ by the luck of the head (median 0.7 AUC points per seed).
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("pepbert_published", f"{a.pepbert}/model.py")
+        pb = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(pb)
+        pb.build_transformer(len(pv), 52, d_model=320)
+        state = torch.get_rng_state()
+        enc = V.DualViewEncoder(len(tk.vocab), tk.vocab["<pad>"], len(tk.macros), 532)
+        torch.set_rng_state(state)
         V.load_pepbert(enc, torch.load(f"{a.pepbert}/tmodel_17.pt", map_location="cpu")["model_state_dict"], tk.vocab, pv)
         return enc
     c = torch.load(a.ckpt, map_location="cpu")

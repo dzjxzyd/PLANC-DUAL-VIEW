@@ -1,0 +1,1 @@
+natural peptides from the HELM corpora: {'file': 'data/corpus_nomethyl/natural_from_helm.csv', 'read': 103828, 'dropped': {'empty': 0, 'longer_than_50': 0, 'non_standard': 0, 'null': 0}, 'in_validation_set': 74, 'already_in_small_set': 6096, 'added': 97658}

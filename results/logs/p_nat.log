@@ -1,0 +1,28 @@
+{
+ "rows_in_parquet": 19180037,
+ "kept": 18793443,
+ "dropped": {
+  "empty": 0,
+  "longer_than_50": 0,
+  "non_standard": 386594,
+  "null": 0
+ },
+ "dropped_fraction": 0.020156061221362598,
+ "letters_outside_20": {
+  "B": 2425,
+  "U": 145,
+  "X": 1722201,
+  "Z": 3498
+ },
+ "length_column_mismatch": 0,
+ "distinct_sequences": 18793443,
+ "mean_length": 34.71214045239076,
+ "n_valid": 20000,
+ "n_small": 2000000,
+ "seed": 0
+}
+
+real	0m27.814s
+user	0m21.336s
+sys	0m6.643s
+EXIT 0

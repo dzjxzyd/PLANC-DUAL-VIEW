@@ -1,0 +1,9 @@
+src,CycPeptMPDB molecule,PepBenchmark molecule,duplicate,held-out monomer,length,ok,unreadable: R1 linked,unreadable: R3 linked,unreadable: ValueError,unreadable: ambiguous or,unreadable: chain interrupted,unreadable: more than,unreadable: unknown monomer,unreadable: unparseable monomer
+chembl,0,105,0,2206,0,19649,0,0,0,0,0,0,0,0
+cremp,0,2,0,2036,0,34157,0,0,0,0,0,0,0,0
+peptideatlas_acetyl,0,0,8,0,1,42196,0,0,0,0,0,0,0,0
+peptideatlas_methyl,0,0,117,0,0,10263,0,0,0,0,0,0,0,0
+peptideatlas_phospho,0,0,1,0,1,49998,0,0,0,0,0,0,0,0
+peptideatlas_ubiquitin,0,0,2,0,0,49998,0,0,0,0,0,0,0,0
+propedia,0,1,0,0,0,9116,0,0,0,0,0,0,0,0
+pubchem,129,502,12442,26034,243722,321439,17,51,229,214406,421,5,36963,502
