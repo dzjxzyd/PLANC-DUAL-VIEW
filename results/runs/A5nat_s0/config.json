@@ -1,0 +1,46 @@
+{
+ "name": "A5nat_s0",
+ "arm": "A5",
+ "data": "natural_only",
+ "seed": 0,
+ "compiled": "data/compiled_all",
+ "natural_dir": "data/natural",
+ "extra_natural": "extra_all.npy",
+ "steps": 31250,
+ "batch": 512,
+ "natural": 320,
+ "monomer": 64,
+ "lr": 0.0008,
+ "weight_decay": 0.01,
+ "warmup": 2000,
+ "clip": 1.0,
+ "log_every": 200,
+ "valid_every": 1000,
+ "arch": {
+  "d": 320,
+  "n": 6,
+  "h": 8,
+  "ff": 640
+ },
+ "weights": {
+  "res": 1.0,
+  "conv": 0.2,
+  "tok": 0.5,
+  "align": 0.2,
+  "nce": 0.1,
+  "chem": 0.2
+ },
+ "quota": {
+  "natural": 448,
+  "modified": 0,
+  "graft": 0,
+  "monomer": 64
+ },
+ "n_modified": 429131,
+ "natural_pool": 2097658,
+ "monomers": 32510,
+ "graftable": 5149,
+ "parameters": 5637600,
+ "torch": "2.16.0+cu132",
+ "gpu": "NVIDIA L40"
+}

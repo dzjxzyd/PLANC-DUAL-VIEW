@@ -115,3 +115,7 @@ C,PepBERT-large-UniParc,third_party/pepbert,letters,toxicity,binary_classificati
 C,PepBERT-large-UniParc,third_party/pepbert,letters,toxicity,binary_classification,hybrid_split,45,3,pr-auc,0.576823,3244,405,407,2.0,52,0,exact,fp32,g141e0eb+,2fdb73230d1cb3751355eb31b0bb46d8ab065229,2026-12-28
 C,PepBERT-large-UniParc,third_party/pepbert,letters,toxicity,binary_classification,hybrid_split,45,3,mcc,0.400743,3244,405,407,2.0,52,0,exact,fp32,g141e0eb+,2fdb73230d1cb3751355eb31b0bb46d8ab065229,2026-12-28
 C,PepBERT-large-UniParc,third_party/pepbert,letters,toxicity,binary_classification,hybrid_split,45,3,accuracy,0.776413,3244,405,407,2.0,52,0,exact,fp32,g141e0eb+,2fdb73230d1cb3751355eb31b0bb46d8ab065229,2026-12-28
+C,PepBERT-large-UniParc,third_party/pepbert,letters,toxicity,binary_classification,hybrid_split,46,4,roc-auc,0.754508,3244,405,407,2.0,52,0,exact,fp32,g141e0eb+,2fdb73230d1cb3751355eb31b0bb46d8ab065229,2026-12-28
+C,PepBERT-large-UniParc,third_party/pepbert,letters,toxicity,binary_classification,hybrid_split,46,4,pr-auc,0.643517,3244,405,407,2.0,52,0,exact,fp32,g141e0eb+,2fdb73230d1cb3751355eb31b0bb46d8ab065229,2026-12-28
+C,PepBERT-large-UniParc,third_party/pepbert,letters,toxicity,binary_classification,hybrid_split,46,4,mcc,0.400105,3244,405,407,2.0,52,0,exact,fp32,g141e0eb+,2fdb73230d1cb3751355eb31b0bb46d8ab065229,2026-12-28
+C,PepBERT-large-UniParc,third_party/pepbert,letters,toxicity,binary_classification,hybrid_split,46,4,accuracy,0.7543,3244,405,407,2.0,52,0,exact,fp32,g141e0eb+,2fdb73230d1cb3751355eb31b0bb46d8ab065229,2026-12-28
