@@ -1,0 +1,19 @@
+lines read: 129356
+      94,100  no natural modification left
+      16,262  ok
+       9,112  A[Methyl] (decoy)
+       3,784  R[Dimethyl]
+       2,009  A[Trimethyl] (decoy)
+       1,920  A[Dimethyl] (decoy)
+         843  K[Crotonyl]
+         694  R[Trimethyl]
+         416  K[Dimethyl]
+         148  R[Dioxidation]
+          38  K[Carbamyl]
+          10  K[Tiglyl]
+           7  K[Gly]
+           6  K[Propionamide]
+           6  K[Delta:H(8)C(6)O(1)]
+           1  non-standard letter
+distinct HELM: 10380 | written: 10380
+skipped for other reasons: 18,994 = 14.7% of all lines, 53.9% of the lines that are not a normal skip

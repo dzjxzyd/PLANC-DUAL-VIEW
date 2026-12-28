@@ -1,0 +1,14 @@
+lines read: 331883
+     244,356  ok
+      32,338  A[GG] (decoy)
+      19,884  no natural modification left
+      19,194  K[LRGG]
+       8,215  N[Deamidated]
+       2,634  Q[Gln->pyro-Glu]
+       2,369  Q[Deamidated]
+       1,466  A[LRGG] (decoy)
+         787  C[Pyro-carbamidomethyl]
+         565  E[Glu->pyro-Glu]
+          75  K[Gly]
+distinct HELM: 131433 | written: 50000
+skipped for other reasons: 67,643 = 20.4% of all lines, 21.7% of the lines that are not a normal skip

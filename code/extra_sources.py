@@ -13,6 +13,7 @@ peptideatlas  "Database tables exported as TSV dump file" of a PTM build. Uses t
 import argparse
 import collections
 import gzip
+import html
 import io
 import re
 import sys
@@ -47,6 +48,50 @@ PTM = {
 ARTEFACT = {("C", 57.021), ("M", 15.995), ("C", 45.988), ("K", 229.163), ("K", 304.207), ("K", 144.102),
             ("K", 8.014), ("R", 10.008), ("K", 6.020), ("R", 6.020), ("Y", 144.102)}
 TOKEN = re.compile(r"(?P<n>n\[(?P<nm>[\d.]+)\])|(?P<r>[A-Z])(?:\[(?P<m>[\d.]+)\])?|(?P<c>c\[[\d.]+\])")
+
+# --- notation of the real files (checked 2026-12-28, builds 604, 605, 606, 612): Unimod names, e.g. [TMT6plex]-AAS[Phospho]K[Label:13C(6)+Acetyl].
+# Same modifications as in PTM above, looked up by name instead of mass, so nothing has to be guessed from a mass.
+NAMED = {("phospho", r, "Phospho"): PTM["phospho", r, 79.966] for r in "STY"} | {
+    ("acetyl", "K", "Acetyl"): PTM["acetyl", "K", 42.011], ("methyl", "K", "Methyl"): PTM["methyl", "K", 14.016],
+    ("methyl", "K", "Trimethyl"): PTM["methyl", "K", 42.047], ("methyl", "R", "Methyl"): PTM["methyl", "R", 14.016],
+    ("ubiquitin", "K", "GG"): PTM["ubiquitin", "K", 114.043]}
+# labelling reagents and handling artefacts: the plain residue (or free N-terminus) is put back. Acetyl:2H(3) is deuterated acetic anhydride.
+NAMED_ARTEFACT = {("C", "Carbamidomethyl"), ("M", "Oxidation"), ("K", "Acetyl:2H(3)"), ("^", "Acetyl:2H(3)")} | {
+    (r, x) for r in "KY^" for x in ("TMT6plex", "TMTpro", "iTRAQ4plex", "iTRAQ8plex", "iTRAQ8plex:13C(6)15N(2)")}
+NAMED_TOKEN = re.compile(r"(?:^\[(?P<n>[^\]]+)\]-)|(?P<r>[A-Z])(?:\[(?P<m>[^\]]+)\])?")
+
+
+def named_to_helm(seq, build):
+    """Unimod-name notation -> (HELM or None, reason). A modification on A is a decoy the database uses to estimate its error rate."""
+    out, changed, end = [], False, 0
+    for t in NAMED_TOKEN.finditer(html.unescape(seq)):
+        if t.start() != end:
+            return None, "unreadable"
+        end = t.end()
+        r, m = ("^", t["n"]) if t["n"] else (t["r"], t["m"])
+        if m and m.startswith("Label:"):                        # heavy isotopes of the same molecule, possibly on top of a real modification
+            m = m.split("+", 1)[1] if "+" in m else None
+        if r == "^":
+            if m == "Acetyl":
+                out.append("[*C(C)=O |$_R2;;;$|]")
+                changed = True
+            elif m is not None and (r, m) not in NAMED_ARTEFACT:
+                return None, f"[{m}]-"
+            continue
+        if r not in L_AA:
+            return None, "non-standard letter"
+        if m is None or (r, m) in NAMED_ARTEFACT:
+            out.append(r)
+        elif (build, r, m) in NAMED:
+            out.append(NAMED[build, r, m])
+            changed = True
+        else:
+            return None, f"{r}[{m}]" + (" (decoy)" if r == "A" else "")
+    if end != len(html.unescape(seq)):
+        return None, "unreadable"
+    if not changed:
+        return None, "no natural modification left"
+    return "PEPTIDE1{" + ".".join(out) + "}$$$$", "ok"
 
 
 def ptm_to_helm(seq, build):
@@ -92,7 +137,7 @@ def ptm_to_helm(seq, build):
 def open_text(path, member=None):
     if path.endswith(".zip"):
         z = zipfile.ZipFile(path)
-        names = [n for n in z.namelist() if member in n]
+        names = [n for n in z.namelist() if n.rsplit("/", 1)[-1].split(".")[0] == member] or [n for n in z.namelist() if member in n]
         if len(names) != 1:
             sys.exit(f"expected one file with {member!r} in its name, found {names}; all: {z.namelist()}")
         return io.TextIOWrapper(z.open(names[0]), "utf-8", errors="replace")
@@ -127,7 +172,8 @@ def peptideatlas(a):
         if len(x) <= k:
             seen["short line"] += 1
             continue
-        h, why = ptm_to_helm(x[k].strip().strip('"'), a.ptm)
+        q = x[k].strip().strip('"')
+        h, why = (named_to_helm if re.search(r"\[[A-Za-z]", q) else ptm_to_helm)(q, a.ptm)
         seen[why] += 1
         if h:
             out.add(h)
@@ -154,6 +200,10 @@ def main():
     for k, v in seen.most_common(40):
         print(f"  {v:>10,}  {k}")
     print("distinct HELM:", n, "| written:", len(d))
+    # stop rule 2 of the plan: apart from the two normal reasons, at most 30 % may be skipped
+    total, usual = sum(seen.values()), seen["no peptide HELM"] + seen["no natural modification left"]
+    other = total - usual - seen["ok"] - seen["kept"]
+    print(f"skipped for other reasons: {other:,} = {other / total:.1%} of all lines, {other / max(1, total - usual):.1%} of the lines that are not a normal skip")
 
 
 if __name__ == "__main__":

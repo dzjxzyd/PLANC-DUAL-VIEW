@@ -1,0 +1,10 @@
+lines read: 127940
+      68,244  ok
+      51,561  no natural modification left
+       3,775  A[Acetyl:2H(3)] (decoy)
+       3,551  A[Acetyl] (decoy)
+         640  N[Deamidated]
+         151  Q[Gln->pyro-Glu]
+          18  Q[Deamidated]
+distinct HELM: 42205 | written: 42205
+skipped for other reasons: 8,135 = 6.4% of all lines, 10.7% of the lines that are not a normal skip

@@ -1,0 +1,4 @@
+lines read: 6898607
+   6,014,838  no peptide HELM
+     883,769  kept
+distinct HELM: 856862 | written: 856862

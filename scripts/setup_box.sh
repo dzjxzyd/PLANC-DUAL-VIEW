@@ -1,0 +1,8 @@
+#!/bin/bash
+# setup_box.sh: environment and downloads on the GPU box, each part in its own tmux session. Safe to run again.
+P=/workspace/planc; mkdir -p $P/{logs,runs,results,data,third_party,hf_home,tmp}; cd $P
+go() { tmux has-session -t "=$1" 2>/dev/null || tmux new-session -d -s "$1" "bash -c '$2' > $P/logs/setup_$1.log 2>&1; echo EXIT \$? >> $P/logs/setup_$1.log"; }
+go env "[ -x venv/bin/python ] || python3 -m venv venv; venv/bin/pip install -q uv==0.14.0; env -u LD_LIBRARY_PATH -u PYTHONPATH venv/bin/uv pip install -q --python venv/bin/python -r scripts/requirements.txt; env -u LD_LIBRARY_PATH -u PYTHONPATH venv/bin/python -c \"import torch,rdkit,transformers;print(torch.__version__,torch.cuda.is_available(),rdkit.__version__,transformers.__version__)\""
+go repos "cd third_party; [ -d HELM-BERT ] || git clone -q https://github.com/clinfo/HELM-BERT; git -C HELM-BERT checkout -q 790c35e; [ -d PepBenchmark ] || git clone -q https://github.com/ZGCI-AI4S-Pep/PepBenchmark; git -C PepBenchmark checkout -q 2fdb732; git -C HELM-BERT log -1 --format=%H; git -C PepBenchmark log -1 --format=%H; du -sh HELM-BERT PepBenchmark; git -C HELM-BERT lfs ls-files 2>/dev/null | head"
+go pubchem "mkdir -p data/pubchem; cd data/pubchem; wget -nv -c https://ftp.ncbi.nlm.nih.gov/pubchem/Compound/Extras/CID-Biologics.tsv.gz; wget -nv -O listing.html https://ftp.ncbi.nlm.nih.gov/pubchem/Compound/Extras/; ls -la; gzip -t CID-Biologics.tsv.gz && echo gz_ok"
+go atlas "mkdir -p data/atlas; cd data/atlas; wget -nv -c https://peptideatlas.org/builds/human/phospho/202512/atlas_build_606.tsv.zip; wget -nv -O builds.html https://peptideatlas.org/builds/; ls -la"

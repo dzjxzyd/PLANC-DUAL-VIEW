@@ -12,12 +12,18 @@ mode    letters      natural sets, one token per residue; the test set is ALSO p
         smiles_full  every residue written as SMILES (all 31 sets)
         mixed        letters where a letter / macro exists, SMILES for the rest (the five nc- sets)
 
+        python pepbench_eval.py run ... --esm esm2_t6_8M_UR50D --tag ESM2-8M --mode letters --sets nonfouling,antiviral      (alignment check 2)
+
+Several processes may write to the same --out file (it is locked while a finished run is added). Added for the runs on the GPU box, not in the
+original attachment: --esm, --deterministic, the lock, code_commit from the file COMMIT.
+
 A checkpoint is torch.save({"model": model.state_dict(), "arch": dict(d=320, n=6, h=8, ff=640)}).
 Finished (tag, mode, dataset, seed) runs are skipped, so an interrupted job can simply be restarted.
 """
 import argparse
 import csv
 import datetime
+import fcntl
 import json
 import os
 import random
@@ -142,6 +148,28 @@ class ForPepBench(nn.Module):
         return out
 
 
+class EsmForPepBench(nn.Module):
+    """ESM2 behind the same data set, collator, loss and scoring as our own models: alignment check 2 of the evaluation rules."""
+
+    def __init__(self, path, n_out):
+        super().__init__()
+        from transformers import AutoModelForSequenceClassification
+        self.m, self.n_out = AutoModelForSequenceClassification.from_pretrained(path, num_labels=n_out), n_out
+
+    def forward(self, input_ids, slot, intra, labels=None):
+        logits = self.m(input_ids=input_ids, attention_mask=(input_ids != self.m.config.pad_token_id).long()).logits
+        out = {"logits": logits}
+        if labels is not None:
+            out["loss"] = F.mse_loss(logits[:, 0], labels) if self.n_out == 1 else F.cross_entropy(logits, labels)
+        return out
+
+
+def encode_esm(path, seqs):
+    from transformers import AutoTokenizer
+    t = AutoTokenizer.from_pretrained(path)
+    return [(i, list(range(len(i))), [0] * len(i)) for i in t(seqs, truncation=False)["input_ids"]], t.pad_token_id
+
+
 def build_encoder(a, tk):
     if a.pepbert:
         enc = V.DualViewEncoder(len(tk.vocab), tk.vocab["<pad>"], len(tk.macros), 532)
@@ -192,6 +220,8 @@ def score(y, logits, reg):
 
 
 def commit(path):
+    if os.path.exists(f"{path}/COMMIT"):                                    # the GPU box has a copy of the code, not the repository
+        return open(f"{path}/COMMIT").read().strip()
     try:
         return subprocess.run(["git", "-C", path, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
     except Exception:
@@ -200,18 +230,21 @@ def commit(path):
 
 def append(out, rows):
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
-    new = not os.path.exists(out)
     with open(out, "a", newline="") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
         w = csv.DictWriter(f, FIELDS)
-        if new:
+        if f.seek(0, 2) == 0:
             w.writeheader()
         w.writerows(rows)
+        f.flush()
 
 
 def done(out):
     if not os.path.exists(out):
         return set()
-    d = pd.read_csv(out)
+    with open(out) as f:
+        fcntl.flock(f, fcntl.LOCK_SH)
+        d = pd.read_csv(f)
     return set(zip(d.model_tag, d.input_mode, d.dataset, d.run_seed, d.protocol))
 
 
@@ -225,6 +258,8 @@ def run(a):
     from transformers import EarlyStoppingCallback, Trainer
     tk, tk_nc = tokenizers(a)
     vb, vb_nc = V.ViewBuilder(tk, n_variants=1), V.ViewBuilder(tk_nc, n_variants=1)
+    if a.deterministic:
+        torch.use_deterministic_algorithms(True)
     proto = "exact" if (a.lr, a.epochs) == (5e-5, 50) else "tuned"
     names = SETS.get(a.sets) or a.sets.split(",")
     names = [d for d in names if (a.mode == "smiles_full") or (d.startswith("nc-") == (a.mode == "mixed"))]
@@ -237,14 +272,17 @@ def run(a):
         slots, y, folds, split = load_dataset(a.data, ds, tk, tk_nc)
         b, reg = (vb_nc if ds.startswith("nc-") else vb), is_reg(ds)
         enc = encode(b, slots, a.mode, a.unk_nonmacro)
+        pad = b.v["<pad>"]
+        if a.esm:
+            enc, pad = encode_esm(a.esm, [x.strip() for x in read_col(f"{a.data}/{ds}/fasta.csv")])
         views = {a.mode: enc}
-        if a.mode == "letters" and not a.pepbert and not a.unk_nonmacro:
+        if a.mode == "letters" and not a.pepbert and not a.unk_nonmacro and not a.esm:
             views["letters_to_smiles"] = encode(b, slots, "smiles_full", False)
         caps = [b.v[t] for t in ("<N_H>", "<C_OH>", "<chain>")]
-        col = make_collator(b.v["<pad>"], reg)
+        col = make_collator(pad, reg)
         for rs, fs in todo:
             random.seed(rs), np.random.seed(rs), torch.manual_seed(rs), torch.cuda.manual_seed_all(rs)
-            model = ForPepBench(build_encoder(a, tk), caps, 1 if reg else 2)
+            model = EsmForPepBench(a.esm, 1 if reg else 2) if a.esm else ForPepBench(build_encoder(a, tk), caps, 1 if reg else 2)
             f, tmp = folds[fs], os.path.join(a.tmp, f"{a.tag}_{a.mode}_{ds}_{rs}")
             tr = Trainer(model=model, args=training_args(tmp, rs, a), data_collator=col,
                          train_dataset=Rows(enc, y, f["train"], reg), eval_dataset=Rows(enc, y, f["valid"], reg),
@@ -258,7 +296,7 @@ def run(a):
                 p = np.asarray(p[0] if isinstance(p, tuple) else p)
                 assert np.isfinite(p).all() and len(p) == len(f["test"])
                 for m, v in score(y[f["test"]], p, reg).items():
-                    rows.append(dict(plan="C", model_tag=a.tag, checkpoint=a.ckpt or a.pepbert, input_mode=mode, dataset=ds,
+                    rows.append(dict(plan="C", model_tag=a.tag, checkpoint=a.ckpt or a.pepbert or a.esm, input_mode=mode, dataset=ds,
                                      task="regression" if reg else "binary_classification", split_type=split, run_seed=rs, fold_seed=fs,
                                      metric=m, value=round(float(v), 6), n_train=len(f["train"]), n_valid=len(f["valid"]),
                                      n_test=len(f["test"]), best_epoch=best, max_len_tokens=max(len(x[0]) for x in e), truncated_frac=0,
@@ -370,6 +408,8 @@ if __name__ == "__main__":
         if c == "run":
             q.add_argument("--ckpt", default="")
             q.add_argument("--pepbert", default="")
+            q.add_argument("--esm", default="", help="folder of facebook/esm2_t6_8M_UR50D: alignment check 2")
+            q.add_argument("--deterministic", action="store_true", help="deterministic GPU kernels (set CUBLAS_WORKSPACE_CONFIG=:4096:8)")
             q.add_argument("--pepbench", default="", help="clone of ZGCI-AI4S-Pep/PepBenchmark: take TrainingArguments from the official factory")
             q.add_argument("--tag", required=True)
             q.add_argument("--mode", required=True, choices=["letters", "smiles_full", "mixed"])
@@ -383,6 +423,6 @@ if __name__ == "__main__":
             q.add_argument("--a", required=True)
             q.add_argument("--b", required=True)
     a = P.parse_args()
-    if a.cmd == "run" and bool(a.ckpt) == bool(a.pepbert):
-        P.error("give exactly one of --ckpt and --pepbert")
+    if a.cmd == "run" and bool(a.ckpt) + bool(a.pepbert) + bool(a.esm) != 1:
+        P.error("give exactly one of --ckpt, --pepbert and --esm")
     {"run": run, "rule": rule, "table": table, "diff": diff}[a.cmd](a)

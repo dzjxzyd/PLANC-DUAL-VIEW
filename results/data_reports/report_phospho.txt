@@ -1,0 +1,18 @@
+lines read: 3097865
+   2,151,905  ok
+     402,507  A[Phospho] (decoy)
+     299,714  N[Deamidated]
+     151,999  no natural modification left
+      38,107  Q[Gln->pyro-Glu]
+      18,932  E[Glu->pyro-Glu]
+      11,994  [Dimethyl]-
+      11,583  [Dimethyl:2H(4)]-
+       8,746  C[Pyro-carbamidomethyl]
+       1,111  [Dimethyl:2H(6)13C(2)]-
+       1,042  W[Oxidation]
+         108  K[Dimethyl]
+          93  K[Dimethyl:2H(4)]
+          21  K[Dimethyl:2H(6)13C(2)]
+           3  unreadable
+distinct HELM: 770099 | written: 50000
+skipped for other reasons: 793,961 = 25.6% of all lines, 27.0% of the lines that are not a normal skip
