@@ -1,0 +1,16 @@
+{
+ "hours": 1.5872880723079046,
+ "events": [],
+ "schedule": [
+  [
+   0,
+   {
+    "natural": 448,
+    "modified": 0,
+    "graft": 0,
+    "monomer": 64
+   }
+  ]
+ ],
+ "lr": 0.0008
+}
