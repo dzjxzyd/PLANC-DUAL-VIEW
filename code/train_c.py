@@ -5,6 +5,7 @@
 Writes runs/<name>/log.jsonl      every 200 steps: each loss term WITHOUT its weight, the weighted total, real tokens per second
        runs/<name>/valid.jsonl    every 1,000 steps: the same terms on 20,000 natural and 3,000 modified validation peptides (fixed masks)
        runs/<name>/resume.pt      model, optimiser, quota schedule; the same command continues an interrupted run
+       runs/<name>/step_<n>.pt    weights in between, only if the config has keep_every
        runs/<name>.pt             final checkpoint in the format pepbench_eval.py reads
 """
 import argparse
@@ -48,6 +49,15 @@ def halve(q):
     return dict(q, modified=q["modified"] // 2, **{to: q[to] + k})
 
 
+def overfits(valid_mod, train_avg, since, every, k=1):
+    """The rule of section 8.1: modified validation loss rose three times in a row while the training loss fell. k > 1 (full-scale run): averages over blocks of
+    k validations are compared, because between two single validations the change is smaller than the noise. since = steps after the last change."""
+    if len(valid_mod) % k or since <= 3 * k * every:
+        return False
+    m, t = ([float(np.mean(x[j:j + k])) for j in range(0, len(x), k)] for x in (valid_mod, train_avg))
+    return len(m) > 3 and m[-1] > m[-2] > m[-3] > m[-4] and t[-1] < t[-4]
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--config", required=True)
@@ -61,7 +71,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     say = lambda f, **k: open(f"{out}/{f}.jsonl", "a").write(json.dumps(k) + "\n")
     torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
-    st, arm = D.Store(cfg["compiled"], cfg["natural_dir"], extra=cfg["extra_natural"]), D.ARMS[cfg["arm"]]
+    st, arm = D.Store(cfg["compiled"], cfg["natural_dir"], index=cfg.get("index", "idx_small.npy"), extra=cfg["extra_natural"]), D.ARMS[cfg["arm"]]
     chem = torch.tensor(np.load(f"{cfg['compiled']}/chem.npy"), device="cuda") if arm["chem"] else None
     w = {k: v for k, v in V.WEIGHTS.items()}
     rows = CI.training_table(cfg["compiled"]) if arm.get("chem_in") else None
@@ -83,6 +93,11 @@ def main():
     json.dump(dict(cfg, arch=ARCH, weights=w, quota=s["schedule"][0][1], n_modified=st.n_modified, natural_pool=len(st.nat), monomers=len(st.mono), graftable=len(st.pool),
                    parameters=sum(p.numel() for p in model.parameters()), torch=torch.__version__, gpu=torch.cuda.get_device_name()), open(f"{out}/config.json", "w"), indent=1)
     steps, stop = cfg["steps"], a.max_steps or cfg["steps"]
+
+    def save(path):
+        extra = {} if rows is None else {"chem_scale": json.load(open(f"{cfg['compiled']}/chem_scale.json"))}      # chem_input.load recognises the version by this
+        torch.save({"model": model.state_dict(), "arch": ARCH} | extra, f"{path}.tmp")
+        os.replace(f"{path}.tmp", path)
 
     def rate(i):
         u = cfg["warmup"]
@@ -151,9 +166,7 @@ def main():
             v = validate()
             s["valid_mod"].append(v["modified"]["total"]), s["train_avg"].append(float(np.mean(window[-(cfg["valid_every"] // cfg["log_every"]):])))
             say("valid", step=i, natural=raw(v["natural"]), modified=raw(v["modified"]), quota=s["schedule"][-1][1], seconds=round(time.time() - t1, 1))
-            m, tr = s["valid_mod"], s["train_avg"]
-            since = i - s["schedule"][-1][0]                             # three rises counted after the last change
-            if len(m) > 3 and since > 3 * cfg["valid_every"] and m[-1] > m[-2] > m[-3] > m[-4] and tr[-1] < tr[-4] and s["schedule"][-1][1]["modified"] > 1:
+            if s["schedule"][-1][1]["modified"] > 1 and overfits(s["valid_mod"], s["train_avg"], i - s["schedule"][-1][0], cfg["valid_every"], cfg.get("rule_window", 1)):
                 s["schedule"] = s["schedule"] + [(i, halve(s["schedule"][-1][1]))]
                 s["events"] = s["events"] + [f"step {i}: modified quota halved"]
                 say("valid", step=i, event="modified validation loss rose three times while the training loss fell: modified quota halved", quota=s["schedule"][-1][1])
@@ -161,11 +174,11 @@ def main():
             if not a.max_steps:
                 torch.save(dict(model=model.state_dict(), opt=opt.state_dict(), state=s), f"{out}/resume.tmp")
                 os.replace(f"{out}/resume.tmp", f"{out}/resume.pt")
+                if cfg.get("keep_every") and i % cfg["keep_every"] == 0:
+                    save(f"{out}/step_{i}.pt")
             t0 = time.time()
     if not a.max_steps:
-        extra = {} if rows is None else {"chem_scale": json.load(open(f"{cfg['compiled']}/chem_scale.json"))}      # chem_input.load recognises the version by this
-        torch.save({"model": model.state_dict(), "arch": ARCH} | extra, f"runs/{name}.tmp")
-        os.replace(f"runs/{name}.tmp", f"runs/{name}.pt")
+        save(f"runs/{name}.pt")
         json.dump(dict(hours=s["seconds"] / 3600, events=s["events"], schedule=s["schedule"], lr=s["lr"]), open(f"{out}/finished.json", "w"), indent=1)
         os.remove(f"{out}/resume.pt")
     print("FINISHED", name, flush=True)

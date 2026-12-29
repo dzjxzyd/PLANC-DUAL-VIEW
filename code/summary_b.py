@@ -64,6 +64,16 @@ class Results:
         return dict(m=m, need=need, same=same, n=len(ds), v=v, note=" (above the line of the rules, but within the scatter of the seeds)" if v == "no difference" and by_rules and line else "")
 
 
+def choose(R):
+    """rule of P1b_plan.md, section 4 -> candidates, who was dropped on natural peptides and why, who on modified peptides and why, what is left (cheapest first)"""
+    cand = [a for a in FROM_CHEAP if all(len(R.seeds(a, g)) for g in GROUPS)]
+    worse = lambda a, pool, gs: [(b, g) for b in pool if b != a for g in gs if R.compare(a, b, g)["v"] == "worse"]
+    one = {a: worse(a, cand, ["natural classification", "natural regression"]) for a in cand}
+    left = [a for a in cand if not one[a]]
+    two = {a: worse(a, left, ["E3", "nc-cpp_pampa", "modified classification"]) for a in left}
+    return cand, one, left, two, [a for a in left if not two[a]]
+
+
 def main():
     R, L = Results(), ["# Plan C, second small round (P1b)\n", "Criteria and rules: `P1b_plan.md`, fixed before the runs.\n"]
     ok = lambda b: "yes" if b else "**NO**"
@@ -108,14 +118,9 @@ def main():
             c = R.compare(a, b, g)
             if c:
                 L.append(f"| {a} − {b} | {g} | {f(c['m'], k)} {u} | {c['need']:.{k}f} | {c['same']}/{c['n']} | {c['v']}{c['note']} |")
-    cand = [a for a in FROM_CHEAP if have(a)]
-    worse = lambda a, pool, gs: [(b, g) for b in pool if b != a for g in gs if R.compare(a, b, g)["v"] == "worse"]
+    cand, one, left, two, rest = choose(R)
     L += [f"\n## Version for the full-scale training, by the rule of the plan\n", f"Candidates: {', '.join(cand)}" + ("" if len(cand) == 5 else " (the others are not complete)") + "\n"]
-    one = {a: worse(a, cand, ["natural classification", "natural regression"]) for a in cand}
-    left = [a for a in cand if not one[a]]
     L += [f"1. Worse than another candidate on natural peptides: " + ("; ".join(f"{a} (than {', '.join(f'{b} on {g}' for b, g in w)})" for a, w in one.items() if w) or "none") + f". Left: {', '.join(left) or 'none'}"]
-    two = {a: worse(a, left, ["E3", "nc-cpp_pampa", "modified classification"]) for a in left}
-    rest = [a for a in left if not two[a]]
     L += [f"2. Of these, worse on modified peptides: " + ("; ".join(f"{a} (than {', '.join(f'{b} on {g}' for b, g in w)})" for a, w in two.items() if w) or "none") + f". Left: {', '.join(rest) or 'none'}"]
     L += [f"3. Cheapest of the rest: " + (f"**{rest[0]}** ({NAMES[rest[0]]})" if rest else "none, every version is worse than another one somewhere: the user decides")]
     L += ["\n## Every pretraining seed\n", "| run | " + " | ".join(GROUPS) + " |", "|---" * 6 + "|"]
@@ -140,6 +145,7 @@ def main():
         v, e = [x for x in v if "natural" in x][-1], json.load(open(f"runs/{n}/finished.json"))
         L.append(f"| {n} | {v['natural'].get('res_A', float('nan')):.3f} | {v['natural'].get('res_B', float('nan')):.3f} | {v['modified']['total']:.2f} | {e['hours']:.2f} | {'; '.join(e['events']) or '–'} |")
     open("results/P1b_summary.md", "w").write("\n".join(L) + "\n")
+    json.dump(dict(version=rest[0] if rest else None, candidates=cand, left_after_natural=left, left_after_modified=rest, worse_on_natural=one, worse_on_modified=two), open("results/P1b_choice.json", "w"), indent=1)
     print("\n".join(L))
 
 

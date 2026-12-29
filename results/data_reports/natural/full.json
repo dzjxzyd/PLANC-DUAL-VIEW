@@ -1,0 +1,9 @@
+{
+ "all": 18793443,
+ "validation": 20000,
+ "training": 18773443,
+ "from_helm_corpora": 97658,
+ "of_these_already_there": 51038,
+ "added": 46620,
+ "pool": 18820063
+}

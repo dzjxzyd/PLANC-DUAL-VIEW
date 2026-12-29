@@ -1,4 +1,4 @@
-"""EXPLORATORY reference, no criterion depends on it: the chemistry numbers of the residues without any trained model, on the ten Q10 sets.
+"""EXPLORATORY reference, no criterion depends on it: the chemistry numbers of the residues without any trained model, on all 31 sets.
 Average of the 532 numbers over the residues -> ExtraTrees(200, max_features=0.2), the predictor of E3, fitted on the training part of the same five splits.
 
     nice -n 19 python forest_ref.py --jobs 24     -> results/diag_extra/forest_ref.csv
@@ -21,10 +21,11 @@ p = argparse.ArgumentParser()
 p.add_argument("--data", default="data/PepBenchData/PepBenchData-50")
 p.add_argument("--helmbert", default="third_party/HELM-BERT")
 p.add_argument("--jobs", type=int, default=24)
+p.add_argument("--sets", default="all")
 a = p.parse_args()
 tk, tk_nc = P.tokenizers(a)
 scale, out = json.load(open("data/compiled_all/chem_scale.json")), []
-for ds in P.Q10:
+for ds in P.SETS[a.sets]:
     slots, y, folds, _ = P.load_dataset(a.data, ds, tk, tk_nc)
     vb = CI.ChemViewBuilder(tk_nc if ds.startswith("nc-") else tk, scale, n_variants=1)
     rows = [[vb.row(s.template) for s in q if s.kind == "res"] for q in slots]
@@ -45,5 +46,5 @@ for ds in P.Q10:
 d = pd.DataFrame(out)
 d.to_csv("results/diag_extra/forest_ref.csv", index=False)
 g = d.groupby("dataset").value.mean()
-for n, s in (("5 natural classification", P.Q10[:5]), ("2 natural regression", P.Q10[5:7]), ("2 modified classification", P.Q10[7:9]), ("nc-cpp_pampa", P.Q10[9:])):
+for n, s in list(P.GROUPS.items()) + [("Q10: 5 natural classification", P.Q10[:5]), ("Q10: 2 natural regression", P.Q10[5:7]), ("Q10: 2 modified classification", P.Q10[7:9])]:
     print(n, round(float(g[s].mean()), 3))

@@ -1,0 +1,22 @@
+{
+ "name": "A6_full_s0",
+ "arm": "A6",
+ "data": "standard",
+ "seed": 0,
+ "compiled": "data/compiled_all",
+ "natural_dir": "data/natural",
+ "extra_natural": "extra_full.npy",
+ "steps": 461500,
+ "batch": 512,
+ "natural": 416,
+ "monomer": 32,
+ "lr": 0.0008,
+ "weight_decay": 0.01,
+ "warmup": 2000,
+ "clip": 1.0,
+ "log_every": 200,
+ "valid_every": 1000,
+ "index": "idx_full.npy",
+ "rule_window": 15,
+ "keep_every": 100000
+}
