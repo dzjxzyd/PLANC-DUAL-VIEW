@@ -19,11 +19,13 @@ import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import chem_input as CI
 import dual_view as V
 import hybrid_peptide_tokenizer as H
 
 
 def load(a, tk):
+    """for versions without chemistry input"""
     c = torch.load(a.ckpt, map_location="cpu")
     m = V.DualViewEncoder(len(tk.vocab), tk.vocab["<pad>"], len(tk.macros), 532, **c["arch"])
     m.load_state_dict(c["model"])
@@ -51,6 +53,7 @@ def forest(X, d, cols, jobs):
 @torch.no_grad()
 def embed(model, vb, slots, mode, unk, device, size=256):
     enc = [vb.build(s, expand=set(range(len(s))) if mode == "smiles_full" else (), train=False, unk_nonmacro=unk) for s in slots]
+    model = model if isinstance(model, torch.nn.Module) else model(vb).eval()      # versions with chemistry input: the encoder needs the monomers of all views
     order, out = np.argsort([len(e[0]) for e in enc]), None
     for i in range(0, len(enc), size):
         j = order[i:i + size]
@@ -100,7 +103,11 @@ def main():
                 X[r, names[m]] += 1
         save("e3__monomer_counts", forest(X, d, cols, a.jobs))
         return
-    model, vb = load(a, tk), V.ViewBuilder(tk, n_variants=1)
+    if a.what == "e3":
+        builder, model = CI.load(a.ckpt, tk, a.device)
+        vb = builder(tk, n_variants=1)
+    else:
+        model, vb = load(a, tk), V.ViewBuilder(tk, n_variants=1)
     if a.what == "e3":
         d, cols, _ = splits()
         X = embed(model, vb, [V.slots_from_helm(tk, h) for h in d.HELM], a.mode, a.unk, a.device)

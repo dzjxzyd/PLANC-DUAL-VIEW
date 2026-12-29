@@ -39,6 +39,7 @@ import torch.nn.functional as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import chem_input as CI
 import dual_view as V
 import hybrid_peptide_tokenizer as H
 
@@ -170,7 +171,7 @@ def encode_esm(path, seqs):
     return [(i, list(range(len(i))), [0] * len(i)) for i in t(seqs, truncation=False)["input_ids"]], t.pad_token_id
 
 
-def build_encoder(a, tk):
+def build_encoder(a, tk, make=None, vb=None):
     if a.pepbert:
         pv = json.load(open(f"{a.pepbert}/tokenizer.json"))["model"]["vocab"]
         # Build the published model first and go on from its random state: the classification head then starts from the same values as in plans
@@ -185,10 +186,7 @@ def build_encoder(a, tk):
         torch.set_rng_state(state)
         V.load_pepbert(enc, torch.load(f"{a.pepbert}/tmodel_17.pt", map_location="cpu")["model_state_dict"], tk.vocab, pv)
         return enc
-    c = torch.load(a.ckpt, map_location="cpu")
-    enc = V.DualViewEncoder(len(tk.vocab), tk.vocab["<pad>"], len(tk.macros), 532, **c["arch"])
-    enc.load_state_dict(c["model"])
-    return enc
+    return make(vb)
 
 
 # ------------------------------------------------------------------ training, settings of plm_model.py @2fdb732 (paper Table 17)
@@ -266,7 +264,8 @@ def tokenizers(a):
 def run(a):
     from transformers import EarlyStoppingCallback, Trainer
     tk, tk_nc = tokenizers(a)
-    vb, vb_nc = V.ViewBuilder(tk, n_variants=1), V.ViewBuilder(tk_nc, n_variants=1)
+    builder, make = CI.load(a.ckpt, tk) if a.ckpt else (V.ViewBuilder, None)    # versions with chemistry input have their own builder and encoder
+    vb, vb_nc = builder(tk, n_variants=1), builder(tk_nc, n_variants=1)
     if a.deterministic:
         torch.use_deterministic_algorithms(True)
     proto = "exact" if (a.lr, a.epochs) == (5e-5, 50) else "tuned"
@@ -291,7 +290,7 @@ def run(a):
         col = make_collator(pad, reg)
         for rs, fs in todo:
             random.seed(rs), np.random.seed(rs), torch.manual_seed(rs), torch.cuda.manual_seed_all(rs)
-            model = EsmForPepBench(a.esm, 1 if reg else 2) if a.esm else ForPepBench(build_encoder(a, tk), caps, 1 if reg else 2)
+            model = EsmForPepBench(a.esm, 1 if reg else 2) if a.esm else ForPepBench(build_encoder(a, tk, make, b), caps, 1 if reg else 2)
             f, tmp = folds[fs], os.path.join(a.tmp, f"{a.tag}_{a.mode}_{ds}_{rs}")
             tr = Trainer(model=model, args=training_args(tmp, rs, a), data_collator=col,
                          train_dataset=Rows(enc, y, f["train"], reg), eval_dataset=Rows(enc, y, f["valid"], reg),

@@ -17,6 +17,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import chem_input as CI
 import dual_view as V
 import fastdata as D
 import fastmodel as M
@@ -63,10 +64,11 @@ def main():
     st, arm = D.Store(cfg["compiled"], cfg["natural_dir"], extra=cfg["extra_natural"]), D.ARMS[cfg["arm"]]
     chem = torch.tensor(np.load(f"{cfg['compiled']}/chem.npy"), device="cuda") if arm["chem"] else None
     w = {k: v for k, v in V.WEIGHTS.items()}
+    rows = CI.training_table(cfg["compiled"]) if arm.get("chem_in") else None
 
     def fresh(lr):
         torch.manual_seed(cfg["seed"])
-        m = M.FastEncoder(len(D.VOCAB), D.PAD, 76, 532, **ARCH).cuda()
+        m = (M.FastEncoder(len(D.VOCAB), D.PAD, 76, 532, **ARCH) if rows is None else CI.ChemFast(len(D.VOCAB), D.PAD, 76, 532, table=rows, **ARCH)).cuda()
         dec, no = [p for p in m.parameters() if p.dim() > 1], [p for p in m.parameters() if p.dim() <= 1]
         return m, torch.optim.AdamW([dict(params=dec, weight_decay=cfg["weight_decay"]), dict(params=no, weight_decay=0.0)], lr=lr, betas=(0.9, 0.98), fused=True)
 
@@ -161,7 +163,8 @@ def main():
                 os.replace(f"{out}/resume.tmp", f"{out}/resume.pt")
             t0 = time.time()
     if not a.max_steps:
-        torch.save({"model": model.state_dict(), "arch": ARCH}, f"runs/{name}.tmp")
+        extra = {} if rows is None else {"chem_scale": json.load(open(f"{cfg['compiled']}/chem_scale.json"))}      # chem_input.load recognises the version by this
+        torch.save({"model": model.state_dict(), "arch": ARCH} | extra, f"runs/{name}.tmp")
         os.replace(f"runs/{name}.tmp", f"runs/{name}.pt")
         json.dump(dict(hours=s["seconds"] / 3600, events=s["events"], schedule=s["schedule"], lr=s["lr"]), open(f"{out}/finished.json", "w"), indent=1)
         os.remove(f"{out}/resume.pt")

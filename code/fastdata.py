@@ -170,8 +170,9 @@ def cuts(n, overhead=3000):
     return out[::-1]
 
 
-def pack(st, s, views, rng, align=True, chem=True, cap=1024):
-    """slot table + views -> (int32 vector, meta) ready for the GPU. Slot numbers of the second view are shifted by S."""
+def pack(st, s, views, rng, align=True, chem=True, cap=1024, chem_in=False):
+    """slot table + views -> (int32 vector, meta) ready for the GPU. Slot numbers of the second view are shifted by S.
+    chem_in: intra also carries the row of the monomer in the chemistry table for every visible residue (chem_input.py)"""
     P, S, V = len(s["n"]), len(s["tpl"]), len(views)
     pep, off = np.repeat(np.arange(P), s["n"]), np.cumsum(s["n"]) - s["n"]
     pos = np.arange(S) - off[pep]
@@ -180,6 +181,9 @@ def pack(st, s, views, rng, align=True, chem=True, cap=1024):
     tot = np.concatenate([v["tot"] for v in views.values()])
     ids, intra = (np.concatenate([v[k] for v in views.values()]) for k in ("ids", "intra"))
     slot = np.repeat(np.arange(S * V), tot)
+    if chem_in:
+        seen = np.concatenate([(v["state"] == 1) | (v["state"] == 2) for v in views.values()])
+        intra = intra + (MAX_INTRA + 1) * np.where(seen & np.tile((s["tpl"] >= 0) & st.chem_ok[t], V), np.tile(t, V) + 1, 0)[slot]
     row_n = np.add.reduceat(tot, np.concatenate([off + S * i for i in range(V)]))
     order = np.argsort(row_n, kind="stable")
     shapes, base, r0, b0 = cuts(row_n[order]), np.empty(P * V, np.int64), 0, 0
@@ -224,6 +228,8 @@ ARMS = {
     "A0": dict(views="A", unk_nonmacro=True, align=False, chem=False), "A1": dict(views="A", align=False, chem=False),
     "A2": dict(views="B", p_full=1.0, align=False, chem=False), "A3": dict(views="AB", align=False, chem=False),
     "A4": dict(views="AB", align=True, chem=False), "A5": dict(views="AB", align=True, chem=True),
+    # second small round (results/P1b_plan.md): the chemistry numbers of every visible residue are an input
+    "A6": dict(views="AB", align=True, chem=False, chem_in=True), "A7": dict(views="A", unk_nonmacro=True, align=False, chem=False, chem_in=True),
 }
 
 
@@ -272,7 +278,7 @@ class Batches(torch.utils.data.Dataset):
         for name in a["views"]:
             e, m = plan(self.st, s, rng, name == "B", p_full=a.get("p_full", 0.3), never=self.never)
             v[name] = view(self.st, s, e, m, rng, a.get("unk_nonmacro", False))
-        return pack(self.st, s, v, rng, a["align"], a["chem"])
+        return pack(self.st, s, v, rng, a["align"], a["chem"], chem_in=a.get("chem_in", False))
 
     def __getitem__(self, step):
         x, meta = self.build(self.peptides(step), np.random.default_rng([self.seed, 2, step]))
