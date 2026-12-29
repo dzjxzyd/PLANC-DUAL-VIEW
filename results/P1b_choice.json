@@ -1,0 +1,74 @@
+{
+ "version": "A4",
+ "candidates": [
+  "A7",
+  "A1",
+  "A4",
+  "A6",
+  "A2"
+ ],
+ "left_after_natural": [
+  "A4",
+  "A6",
+  "A2"
+ ],
+ "left_after_modified": [
+  "A4",
+  "A6",
+  "A2"
+ ],
+ "worse_on_natural": {
+  "A7": [
+   [
+    "A1",
+    "natural regression"
+   ],
+   [
+    "A4",
+    "natural classification"
+   ],
+   [
+    "A4",
+    "natural regression"
+   ],
+   [
+    "A6",
+    "natural classification"
+   ],
+   [
+    "A6",
+    "natural regression"
+   ],
+   [
+    "A2",
+    "natural classification"
+   ],
+   [
+    "A2",
+    "natural regression"
+   ]
+  ],
+  "A1": [
+   [
+    "A4",
+    "natural classification"
+   ],
+   [
+    "A6",
+    "natural classification"
+   ],
+   [
+    "A2",
+    "natural classification"
+   ]
+  ],
+  "A4": [],
+  "A6": [],
+  "A2": []
+ },
+ "worse_on_modified": {
+  "A4": [],
+  "A6": [],
+  "A2": []
+ }
+}

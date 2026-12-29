@@ -1,0 +1,11 @@
+{"step": 1000, "natural": {"res_A": 2.80722, "total": 2.80722}, "modified": {"res_A": 3.03907, "total": 3.03907}, "quota": {"natural": 416, "modified": 27, "graft": 37, "monomer": 0, "extra": 32}, "seconds": 0.5}
+{"step": 2000, "natural": {"res_A": 2.8029, "total": 2.8029}, "modified": {"res_A": 2.99523, "total": 2.99523}, "quota": {"natural": 416, "modified": 27, "graft": 37, "monomer": 0, "extra": 32}, "seconds": 0.5}
+{"step": 3000, "natural": {"res_A": 2.79138, "total": 2.79138}, "modified": {"res_A": 2.91656, "total": 2.91656}, "quota": {"natural": 416, "modified": 27, "graft": 37, "monomer": 0, "extra": 32}, "seconds": 0.5}
+{"step": 4000, "natural": {"res_A": 2.78417, "total": 2.78417}, "modified": {"res_A": 2.89388, "total": 2.89388}, "quota": {"natural": 416, "modified": 27, "graft": 37, "monomer": 0, "extra": 32}, "seconds": 0.5}
+{"step": 5000, "natural": {"res_A": 2.77551, "total": 2.77551}, "modified": {"res_A": 2.87646, "total": 2.87646}, "quota": {"natural": 416, "modified": 27, "graft": 37, "monomer": 0, "extra": 32}, "seconds": 0.5}
+{"step": 6000, "natural": {"res_A": 2.77079, "total": 2.77079}, "modified": {"res_A": 2.84592, "total": 2.84592}, "quota": {"natural": 416, "modified": 27, "graft": 37, "monomer": 0, "extra": 32}, "seconds": 0.5}
+{"step": 7000, "natural": {"res_A": 2.76614, "total": 2.76614}, "modified": {"res_A": 2.87042, "total": 2.87042}, "quota": {"natural": 416, "modified": 27, "graft": 37, "monomer": 0, "extra": 32}, "seconds": 0.5}
+{"step": 8000, "natural": {"res_A": 2.76141, "total": 2.76141}, "modified": {"res_A": 2.83639, "total": 2.83639}, "quota": {"natural": 416, "modified": 27, "graft": 37, "monomer": 0, "extra": 32}, "seconds": 0.7}
+{"step": 9000, "natural": {"res_A": 2.75629, "total": 2.75629}, "modified": {"res_A": 2.83634, "total": 2.83634}, "quota": {"natural": 416, "modified": 27, "graft": 37, "monomer": 0, "extra": 32}, "seconds": 0.6}
+{"step": 10000, "natural": {"res_A": 2.75198, "total": 2.75198}, "modified": {"res_A": 2.82127, "total": 2.82127}, "quota": {"natural": 416, "modified": 27, "graft": 37, "monomer": 0, "extra": 32}, "seconds": 0.5}
+{"step": 11000, "natural": {"res_A": 2.75083, "total": 2.75083}, "modified": {"res_A": 2.80499, "total": 2.80499}, "quota": {"natural": 416, "modified": 27, "graft": 37, "monomer": 0, "extra": 32}, "seconds": 0.5}

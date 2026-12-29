@@ -1,1 +1,5 @@
 2026-12-29 11:30:04 waiting for the end of the small round
+2026-12-29 16:20:50 version: A4 + A0
+2026-12-29 16:20:50 config A4_full_s0 {'name': ('A4_s0', 'A4_full_s0'), 'extra_natural': ('extra_all.npy', 'extra_full.npy'), 'steps': (31250, 461500), 'natural': (320, 416), 'monomer': (64, 32), 'index': (None, 'idx_full.npy'), 'rule_window': (None, 15), 'keep_every': (None, 100000)}
+2026-12-29 16:20:50 config A0_full_s0 {'name': ('A0_s0', 'A0_full_s0'), 'extra_natural': ('extra_all.npy', 'extra_full.npy'), 'steps': (31250, 461500), 'natural': (320, 416), 'monomer': (64, 32), 'index': (None, 'idx_full.npy'), 'rule_window': (None, 15), 'keep_every': (None, 100000)}
+2026-12-29 16:20:52 start: 98 jobs, 0 already finished, capacity 10
