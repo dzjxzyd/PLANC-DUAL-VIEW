@@ -1,0 +1,15 @@
+C1 ok
+C2 ok: 70944 tokens of visible residues, 556 different monomers; every one carries its own numbers
+C3 ok
+C4 ok: A6 starts as A4 {'res_A': 5.4139, 'tok_A': 3.2592, 'res_B': 5.3353, 'conv_B': 0.9799, 'tok_B': 3.1395, 'align': 1.2542, 'nce': 0.5296} gradient of the new layer 5.328
+C4 ok: A7 starts as A0 {'res_A': 5.4273} gradient of the new layer 2.41
+C5 ok
+C6a ok: evaluation code = training code on 60 peptides
+C6b ok
+C7 nc-antibacterial: 1644 peptides, 70 monomers, all with chemistry numbers, 0 with a descriptor at the limit of 5 sd
+C7 nc-antifungal: 403 peptides, 52 monomers, all with chemistry numbers, 0 with a descriptor at the limit of 5 sd
+C7 nc-antimicrobial: 2453 peptides, 74 monomers, all with chemistry numbers, 0 with a descriptor at the limit of 5 sd
+C7 nc-hemolytic: 3904 peptides, 88 monomers, all with chemistry numbers, 0 with a descriptor at the limit of 5 sd
+C7 nc-cpp_pampa: 6970 peptides, 260 monomers, all with chemistry numbers, 1 with a descriptor at the limit of 5 sd
+C7 E3: 6938 peptides, 259 monomers, all with chemistry numbers
+ALL CHEM INPUT TESTS PASSED

@@ -1,0 +1,12 @@
+#!/bin/bash
+# Run on Sonic: like watch.sh, for the second small round. watch_b.sh 'PATTERN' [skip N failures]
+K="ssh -i $HOME/.ssh/id_ed25519 -o BatchMode=yes -o ConnectTimeout=20 -p 22 root@203.0.113.1"; n=0; lost=0
+while true; do
+  s=$($K "cd /workspace/planc; grep -cE '$1' logs/p1b/scheduler.log; grep -c FAILED logs/p1b/scheduler.log; ls results/STOP_B results/P1B_DONE 2>/dev/null | wc -l; tmux has-session -t =p1b 2>/dev/null && echo up || echo down" 2>/dev/null | tr '\n' ' ')
+  read a f e u <<< "$s"
+  if [ -z "$u" ]; then lost=$((lost + 1)); [ $lost -ge 20 ] && { echo "GPU box not reachable for 20 minutes"; exit; }; else lost=0
+    [ "$a" -gt 0 ] || [ "$f" -gt "${2:-0}" ] || [ "$e" -gt 0 ] || [ "$u" = down ] && { echo "matched=$a failures=$f stop_or_done=$e scheduler=$u"; $K "cd /workspace/planc; tail -n 12 logs/p1b/scheduler.log; cat results/STOP_B results/P1B_DONE 2>/dev/null; true" 2>/dev/null; exit 0; }
+  fi
+  n=$((n + 1)); [ $((n % 30)) = 0 ] && /home/people/duz/project/peptide-llm/PLANC-DUAL/scripts/pull.sh > /dev/null 2>&1
+  sleep 60
+done

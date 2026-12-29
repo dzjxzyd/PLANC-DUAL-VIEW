@@ -1,0 +1,7 @@
+quota {'natural': 320, 'modified': 96, 'graft': 32, 'monomer': 64} natural pool 2012553 modified 429131 monomers 32510 graftable 5149
+F1 ok: 1,000 peptides x 4 plans identical
+F2 ok: full expansion with BPE-dropout decodes to the same molecule, among them 67 cross-linked peptides
+F3 ok: {'res_A': 5.46955, 'tok_A': 3.20098, 'chem_A': 0.43755, 'res_B': 5.4061, 'conv_B': 0.97462, 'tok_B': 3.16439, 'chem_B': 0.43734, 'align': 1.23139, 'nce': 0.38941} | largest relative gradient difference (2.845067456291872e-06, 'blocks.0.k.weight')
+F4 ok: fast/reference {'masked': np.float64(0.997), 'spelled': np.float64(1.016), 'token masks': np.float64(1.018), 'tokens': np.float64(1.012)} grafts per peptide 1.898 1.912
+F5 ok
+ALL FAST TESTS PASSED
