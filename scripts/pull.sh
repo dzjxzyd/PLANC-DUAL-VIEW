@@ -1,6 +1,7 @@
 #!/bin/bash
+source "$(dirname "${BASH_SOURCE[0]}")/box.sh"
 # Run on Sonic: copy results back from the rented GPU box (small files into the repository, final checkpoints to scratch). Deletes nothing.
-S="ssh -i $HOME/.ssh/id_ed25519 -o BatchMode=yes -p 22"; H=root@203.0.113.1:/workspace/planc; D=/home/people/duz/project/peptide-llm/PLANC-DUAL; q() { grep -v -E "^Welcome to vast|^Have fun"; }
+S="ssh -i $BOX_KEY -o BatchMode=yes -p $BOX_PORT"; H=$BOX_HOST:/workspace/planc; D=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd); q() { grep -v -E "^Welcome to vast|^Have fun"; }
 mkdir -p $D/results/runs $D/results/data_reports $D/results/logs /scratch/duz/PLANC-DUAL/runs
 rsync -az -e "$S" --exclude '*.tmp' --exclude deviations.md $H/results/ $D/results/ 2>&1 | q
 rsync -az -e "$S" --include '*/' --include 'log.jsonl' --include 'valid.jsonl' --include 'config.json' --include 'finished.json' --exclude '*' --prune-empty-dirs $H/runs/ $D/results/runs/ 2>&1 | q

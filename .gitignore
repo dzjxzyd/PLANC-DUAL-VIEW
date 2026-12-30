@@ -4,3 +4,6 @@ results/**/*.npz
 *.pt
 code/COMMIT
 tmp/
+scripts/box.sh
+code/pepbenchmark_monomer_library.csv
+*.eml
